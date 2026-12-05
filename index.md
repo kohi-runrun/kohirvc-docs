@@ -10,9 +10,9 @@ KohiRVC は Windows 用のリアルタイムボイスチェンジャーです。
 
 ## Support / サポート
 
-Questions, problems, and reports of inappropriate use: **kohirvc@gmail.com**
+Questions and problem reports: **kohirvc@gmail.com**
 
-ご質問・不具合・不適切な利用の報告：**kohirvc@gmail.com**
+ご質問・不具合・問題のご連絡：**kohirvc@gmail.com**
 
 When reporting a problem, please attach the zip saved with **Settings → Export logs** if you can.
 
