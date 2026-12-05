@@ -41,7 +41,7 @@ If you use the separately distributed Stream Deck plugin, it stores its own log 
 
 ## 4. Microsoft services
 
-- **Microsoft Store.** Purchases, free trials and licences are handled by the Microsoft Store. The Software asks Windows only whether it is licensed or in a trial and when the trial ends. Microsoft provides the Author with reports through Partner Center (for example, numbers of acquisitions), which do not include your audio or files.
+- **Microsoft Store.** Purchases, free trials, licences and updates are handled by the Microsoft Store. The Software asks Windows only whether it is licensed or in a trial and when the trial ends. Microsoft provides the Author with reports through Partner Center (for example, numbers of acquisitions), which do not include your audio or files.
 - **Windows Error Reporting.** If the Software stops responding or crashes, Windows may send an error report to Microsoft according to your Windows settings, and Microsoft may make crash information from such reports available to the Author through Partner Center. The Author uses it only to fix problems.
 - **Microsoft Edge WebView2.** The user interface of the Software is displayed with Microsoft Edge WebView2, which is part of Windows. Any diagnostic data that WebView2 sends to Microsoft is governed by your Windows settings; the Software itself does not send data through it.
 
@@ -96,7 +96,7 @@ Kohi（以下「作者」）が提供する KohiRVC（以下「本ソフトウ�
 
 ## 4. Microsoft のサービス
 
-- **Microsoft Store**：購入・無料のお試し・ライセンスは Microsoft Store が扱います。本ソフトウェアが Windows に問い合わせるのは、ライセンスがあるか、お試し中か、お試しがいつ終わるかだけです。作者は Microsoft からパートナーセンターを通じて報告（入手の数など）を受け取りますが、利用者の音声やファイルは含まれません。
+- **Microsoft Store**：購入・無料のお試し・ライセンス・更新は Microsoft Store が扱います。本ソフトウェアが Windows に問い合わせるのは、ライセンスがあるか、お試し中か、お試しがいつ終わるかだけです。作者は Microsoft からパートナーセンターを通じて報告（入手の数など）を受け取りますが、利用者の音声やファイルは含まれません。
 - **Windows エラー報告**：本ソフトウェアが応答しなくなったり異常終了したりしたとき、Windows の設定に従って Windows が Microsoft にエラー報告を送ることがあり、Microsoft はその報告のクラッシュの情報をパートナーセンターを通じて作者に提供することがあります。作者はこれを不具合の修正にだけ使います。
 - **Microsoft Edge WebView2**：本ソフトウェアの画面は Windows の一部である Microsoft Edge WebView2 で表示します。WebView2 が Microsoft に送る診断データは Windows の設定によります（本ソフトウェア自身はそれを通じてデータを送りません）。
 
