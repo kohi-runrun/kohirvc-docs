@@ -27,7 +27,7 @@ The Software itself does not send any data to the Author, does not connect to th
 
 ## 3. Data stored on your computer
 
-The Software stores the following only on your computer, in its data folder in your Windows user profile (for the Microsoft Store version, inside `%LOCALAPPDATA%\Packages\Kohi.KohiRVC_88zmr2frjd2qy`; imported models are stored in the folder you choose in Settings, by default inside the data folder):
+The Software stores the following only on your computer, in the data folder that Windows keeps for the Software in your user profile (imported models: in the folder you choose in Settings, by default inside the data folder):
 
 - your settings (for example, the selected audio devices and GPU, appearance and window mode);
 - the voice models, index files and images you import, and their per-model settings;
@@ -36,7 +36,7 @@ The Software stores the following only on your computer, in its data folder in y
 - a cache of processing-time measurements; and
 - log files for troubleshooting (they may contain the names and IDs of your audio devices and GPU).
 
-The data folder is removed when you uninstall the Microsoft Store version. A models folder you chose outside it is not removed. The Software does not upload these files; they leave your computer only if you send them yourself (for example, a log file attached to a support request).
+The data folder is removed when you uninstall the Software. A models folder you chose outside it is not removed. The Software does not upload these files; they leave your computer only if you send them yourself (for example, a log file attached to a support request).
 
 If you use the separately distributed Stream Deck plugin, it stores its own log file in `%LOCALAPPDATA%\KohiRVC-StreamDeck\logs` on your computer.
 
@@ -83,7 +83,7 @@ Kohi（以下「作者」）が提供する KohiRVC（以下「本ソフトウ�
 
 ## 3. 利用者の PC に保存するもの
 
-本ソフトウェアは、次のものを利用者の PC の中だけ、Windows のユーザーのデータのフォルダー（Microsoft Store 版は `%LOCALAPPDATA%\Packages\Kohi.KohiRVC_88zmr2frjd2qy` の中。取り込んだモデルは設定で選んだフォルダー、既定はデータのフォルダーの中）に保存します。
+本ソフトウェアは、次のものを利用者の PC の中だけ、Windows が利用者のユーザーフォルダーの中に本ソフトウェア用に用意するデータのフォルダー（取り込んだモデルは設定で選んだフォルダー、既定はデータのフォルダーの中）に保存します。
 
 - 設定（選んだオーディオデバイスや GPU、見た目、ウィンドウの表示の仕方など）
 - 取り込んだ声のモデル・インデックス・画像と、モデルごとの設定
@@ -92,7 +92,7 @@ Kohi（以下「作者」）が提供する KohiRVC（以下「本ソフトウ�
 - 処理時間の記録（キャッシュ）
 - 問題調査用のログ（オーディオデバイスや GPU の名前・ID を含むことがあります）
 
-Microsoft Store 版をアンインストールすると、データのフォルダーは削除されます。その外に選んだモデルのフォルダーは削除されません。本ソフトウェアはこれらのファイルをアップロードしません。利用者が自分で送る場合（サポートへの問い合わせにログを添えるなど）を除き、PC の外には出ません。
+本ソフトウェアをアンインストールすると、データのフォルダーは削除されます。その外に選んだモデルのフォルダーは削除されません。本ソフトウェアはこれらのファイルをアップロードしません。利用者が自分で送る場合（サポートへの問い合わせにログを添えるなど）を除き、PC の外には出ません。
 
 別に配布する Stream Deck のプラグインを使う場合、プラグインは自分のログを利用者の PC の `%LOCALAPPDATA%\KohiRVC-StreamDeck\logs` に保存します。
 
