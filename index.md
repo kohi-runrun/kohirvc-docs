@@ -22,3 +22,4 @@ When reporting a problem, please attach the zip saved with **Settings → Export
 
 - [Privacy Policy / プライバシーポリシー](privacy)
 - [End User License Agreement / 利用規約](terms)
+- [KohiRVC CLI (kohirvc-cli) / コマンドラインからの操作](cli)
