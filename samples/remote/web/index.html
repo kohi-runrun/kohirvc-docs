@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f1e8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1f1915" media="(prefers-color-scheme: dark)">
+<title>KohiRVC Remote</title>
+<style>
+:root{color-scheme:light;--bg:#f7f1e8;--panel:#fffcf8;--text:#2a211c;--muted:#8a7a6c;--line:#e6dbcd;--soft:#f3ebdf;--accent:#ff7a59;--accent-text:#fff;--ok:#2fae8a;--warn:#d9822b;--bad:#d64545;--track:#e6dbcd}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1f1915;--panel:#2a231e;--text:#f4ece2;--muted:#b5a698;--line:#3d332c;--soft:#352c26;--accent:#ff7a59;--accent-text:#1f1915;--ok:#63d1b0;--warn:#f0a35a;--bad:#ff6b6b;--track:#4a3f37}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;-webkit-text-size-adjust:100%}
+body{padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default;opacity:.45}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 10px;position:sticky;top:0;background:var(--bg);z-index:2}
+header h1{font-size:17px;margin:0;font-weight:800;letter-spacing:.01em}
+header h1 span{color:var(--accent)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:transparent;padding:5px 11px;font-size:12px;color:var(--muted)}
+.lang button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 12px}
+.card h2{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 10px;letter-spacing:.04em}
+.status-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.phase{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.phase::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.phase.running::before{background:var(--ok)}.phase.busy::before{background:var(--warn)}.phase.off::before{background:var(--bad)}
+.vs{font-size:11px;color:var(--muted);white-space:nowrap}
+.vs.failed{color:var(--bad);font-weight:700}
+.model-now{font-size:20px;font-weight:800;margin:10px 0 12px;overflow-wrap:anywhere;line-height:1.3}
+.timing{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:10px}   /* as KohiRVC's main screen */
+.timing>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.timing small{display:block;font-size:10px;color:var(--muted)}
+.timing strong{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timing strong em{font-style:normal;font-size:12px;font-weight:600;color:var(--muted);margin-left:3px}
+.meters{display:grid;gap:6px;margin-top:10px}
+.meter{display:grid;grid-template-columns:32px 1fr 40px;align-items:center;gap:8px;font-size:10px;color:var(--muted)}
+.meter .bar{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.meter .bar i{display:block;height:100%;width:0;background:var(--ok);border-radius:3px;transition:width .2s}
+.meter output{text-align:right;font-variant-numeric:tabular-nums}
+.convert{width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:800;background:var(--accent);color:var(--accent-text);margin:0 0 12px;min-height:56px}
+.convert.stop{background:var(--text);color:var(--bg)}
+.switches{display:grid;gap:2px}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.switch-row span{font-size:14px}
+.toggle{position:relative;width:48px;height:28px;border-radius:999px;border:0;background:var(--track);flex:none;padding:0}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003;transition:left .15s}
+.toggle[aria-pressed=true]{background:var(--ok)}
+.toggle[aria-pressed=true]::after{left:23px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:7px 12px;font-size:13px;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--soft);font-weight:700}
+.fold{padding:0}
+.fold summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;font-size:15px;font-weight:700;min-height:52px;cursor:pointer}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-3px);transition:transform .15s}
+.fold[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
+.fold-body{padding:0 16px 10px}
+.ctl{padding:8px 0;border-top:1px solid var(--line)}
+.ctl:first-of-type{border-top:0;padding-top:0}
+.ctl-head{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:6px}
+.ctl-head output{font-weight:800;font-variant-numeric:tabular-nums}
+.ctl-head output.pending{color:var(--accent)}
+.ctl-head output em{font-style:normal;font-size:11px;color:var(--muted);font-weight:600;margin-left:2px}
+.ctl-row{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:10px}
+.step{height:40px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:20px;font-weight:700;line-height:1}
+input[type=range]{width:100%;appearance:none;-webkit-appearance:none;background:transparent;height:28px;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--accent);margin-top:-8.5px;border:0}
+input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:var(--track)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--accent);border:0}
+input[type=range]:disabled{opacity:.4}
+.ctl.disabled{opacity:.45}
+.models{display:grid;gap:8px}
+.model{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:56px}
+.model .ini{flex:none;width:36px;height:36px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-weight:800;color:var(--muted)}
+.model .nm{flex:1;min-width:0;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.model .tag{flex:none;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.model.current{border-color:var(--accent)}
+.model.current .ini{background:var(--accent);color:var(--accent-text)}
+.model.current .tag{background:var(--accent);color:var(--accent-text)}
+.model.notready .nm{color:var(--muted)}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));background:var(--text);color:var(--bg);border-radius:12px;padding:12px 14px;font-size:13px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:5}
+.toast.show{opacity:1;transform:none}
+.foot{font-size:11px;color:var(--muted);text-align:center;margin-top:6px;line-height:1.6}
+.login{max-width:420px;margin:12vh auto 0}
+.login p{font-size:13px;color:var(--muted);line-height:1.7;margin:0 0 14px}
+.login input{width:100%;font-size:28px;letter-spacing:.4em;text-align:center;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-variant-numeric:tabular-nums}
+.login .convert{margin-top:14px}
+.err{color:var(--bad);font-size:13px;min-height:1.4em;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>KohiRVC <span>Remote</span></h1>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="en">EN</button></div>
+</header>
+
+<section id="login" class="login" hidden>
+  <div class="card">
+    <h2 data-t="pinTitle"></h2>
+    <p data-t="pinNote"></p>
+    <input id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*">
+    <div id="pinErr" class="err"></div>
+    <button id="pinGo" type="button" class="convert" data-t="pinGo"></button>
+  </div>
+</section>
+
+<main id="app" hidden>
+  <div class="card">
+    <div class="status-top"><span id="phase" class="phase"></span><span id="vs" class="vs"></span></div>
+    <div id="modelNow" class="model-now"></div>
+    <div class="timing">
+      <div><small data-t="latency"></small><strong id="latency"></strong></div>
+      <div><small data-t="monitorLatency"></small><strong id="monLatency"></strong></div>
+      <div><small data-t="perChunk"></small><strong><span id="inference"></span><em>/ <span id="chunk"></span></em></strong></div>
+    </div>
+    <div class="meters">
+      <div class="meter"><span>IN</span><div class="bar"><i id="inBar"></i></div><output id="inLv"></output></div>
+      <div class="meter"><span>OUT</span><div class="bar"><i id="outBar"></i></div><output id="outLv"></output></div>
+    </div>
+  </div>
+
+  <button id="convert" type="button" class="convert"></button>
+
+  <div class="card switches">
+    <div class="switch-row"><span data-t="monitor"></span><button id="monitor" type="button" class="toggle" aria-pressed="false"></button></div>
+    <div class="switch-row"><span data-t="desktop"></span><button id="desktop" type="button" class="toggle" aria-pressed="false"></button></div>
+    <div class="switch-row"><span data-t="window"></span><div class="seg"><button id="winShow" type="button" data-t="show"></button><button id="winHide" type="button" data-t="hide"></button></div></div>
+  </div>
+
+  <details class="card fold" id="foldVolumes"><summary data-t="volumes"></summary><div id="volumes" class="fold-body"></div></details>
+  <details class="card fold" id="foldAdjust"><summary data-t="adjust"></summary><div id="adjust" class="fold-body"></div></details>
+  <div class="card"><h2 data-t="models"></h2><div id="models" class="models"></div></div>
+
+  <p class="foot" data-t="foot"></p>
+</main>
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+'use strict';
+const T = {
+  ja: { pinTitle: 'PIN を入力', pinNote: 'KohiRVC Remote を起動した PC の画面に表示されている 6 桁の PIN を入力してください。', pinGo: '接続', pinBad: 'PIN が違います',
+    stopped: '停止中', starting: '開始処理中', running: '変換中', stopping: '停止処理中', loading: 'モデルを準備中', switching: 'モデルを切り替え中',
+    start: '変換開始', stop: '変換停止', latency: '総遅延', monitorLatency: 'モニター遅延', perChunk: '推論時間 / チャンク',
+    monitor: 'モニター', desktop: 'デスクトップMIX', window: 'KohiRVC のウィンドウ', show: '表示', hide: '隠す',
+    volumes: '音量', input: '入力音量', output: '出力音量', monitorVol: 'モニター音量', desktopVol: 'デスクトップMIX 音量',
+    adjust: '調整', pitch: 'ピッチ', formant: 'フォルマント', index: 'インデックス', modelVol: 'モデル音量',
+    models: 'モデル', current: '選択中', notReady: '準備中', vsOn: 'ボイスセーフティ：オン', vsOff: 'ボイスセーフティ：オフ', vsFailed: 'ボイスセーフティ：設定失敗',
+    foot: 'KohiRVC CLI のサンプルです（サポート対象外）。',
+    not_running: 'KohiRVC が起動していません', integrations_off: 'KohiRVC の外部連携がオフです', busy: 'KohiRVC が応答しませんでした。もう一度お試しください',
+    unavailable: '今はできません', failed: '実行できませんでした', pending: '処理が完了していません', lost: 'KohiRVC Remote に接続できません', semitone: '半音',
+    refused: 'KohiRVC が応答せずに接続を閉じました', not_kohirvc: 'KohiRVC ではないプログラムが応答しました', no_connection: 'KohiRVC に接続できませんでした',
+    cli_missing: 'kohirvc-cli が見つかりません', unknown: '送れない操作です', not_found: 'そのモデルがありません', ambiguous: '同じ名前のモデルがあります',
+    locked: 'PIN を続けて間違えたため、1 分待ってください' },
+  en: { pinTitle: 'Enter PIN', pinNote: 'Enter the 6-digit PIN shown on the PC running KohiRVC Remote.', pinGo: 'Connect', pinBad: 'Wrong PIN',
+    stopped: 'Stopped', starting: 'Starting', running: 'Converting', stopping: 'Stopping', loading: 'Preparing model', switching: 'Switching model',
+    start: 'Start', stop: 'Stop', latency: 'Total latency', monitorLatency: 'Monitor latency', perChunk: 'Inference time / chunk',
+    monitor: 'Monitor', desktop: 'Desktop mix', window: 'KohiRVC window', show: 'Show', hide: 'Hide',
+    volumes: 'Volume', input: 'Input', output: 'Output', monitorVol: 'Monitor', desktopVol: 'Desktop mix',
+    adjust: 'Adjustments', pitch: 'Pitch', formant: 'Formant', index: 'Index', modelVol: 'Model volume',
+    models: 'Models', current: 'Selected', notReady: 'Not ready', vsOn: 'Voice Safety: on', vsOff: 'Voice Safety: off', vsFailed: 'Voice Safety: failed',
+    foot: 'A KohiRVC CLI sample (not supported).',
+    not_running: 'KohiRVC is not running', integrations_off: 'Integrations is off in KohiRVC', busy: 'KohiRVC did not respond. Try again',
+    unavailable: 'Not available now', failed: 'It did not happen', pending: 'Not finished yet', lost: 'Cannot reach KohiRVC Remote', semitone: 'st',
+    refused: 'KohiRVC closed the connection', not_kohirvc: 'Another program answered in place of KohiRVC', no_connection: 'Could not connect to KohiRVC',
+    cli_missing: 'kohirvc-cli was not found', unknown: 'This action cannot be sent', not_found: 'No such model', ambiguous: 'Two or more models have this name',
+    locked: 'Too many wrong PINs. Wait a minute' }
+};
+const $ = id => document.getElementById(id);
+let lang = (() => { try { return localStorage.getItem('lang') || ((navigator.language || '').startsWith('ja') ? 'ja' : 'en'); } catch { return 'ja'; } })();
+const t = k => (T[lang] && T[lang][k]) || T.en[k] || k;
+let pin = (() => { try { return sessionStorage.getItem('pin') || ''; } catch { return ''; } })();
+let state = null, models = [];
+
+// The controls: [field, command, label key, unit, min, max, step, decimals]
+const VOLUMES = [['input_volume', 'input_volume', 'input', 'dB', -30, 30, 1, 0], ['output_volume', 'output_volume', 'output', 'dB', -30, 30, 1, 0],
+  ['monitor_volume', 'monitor_volume', 'monitorVol', '%', 0, 400, 10, 0], ['desktop_volume', 'desktop_volume', 'desktopVol', '%', 0, 100, 5, 0]];
+const ADJUST = [['pitch', 'pitch', 'pitch', 'semitone', -24, 24, 1, 0], ['formant', 'formant', 'formant', '', -10, 10, 0.05, 2],
+  ['index', 'index', 'index', '', 0, 1, 0.05, 2], ['model_volume', 'model_volume', 'modelVol', '%', 0, 100, 1, 0]];
+const ENABLED = { input_volume: 'input_enabled', output_volume: 'output_enabled', monitor_volume: 'monitor_volume_enabled', desktop_volume: 'desktop_volume_enabled',
+  pitch: 'pitch_enabled', formant: 'formant_enabled', index: 'index_enabled', model_volume: 'model_volume_enabled' };
+
+function toast(text) { const el = $('toast'); el.textContent = text; el.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2600); }
+function fmt(v, d) { return Number(v).toFixed(d); }
+
+async function api(path, body) {
+  const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'X-PIN': pin, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+  if (r.status === 401) { showLogin(true); throw new Error('pin'); }
+  if (r.status === 429) { showLogin(false); $('pinErr').textContent = t('locked'); throw new Error('pin'); }
+  if (!r.ok) throw new Error('http');
+  return r.json();
+}
+async function send(command, value) {
+  try {
+    const reply = await api('/api/command', { command, value: value === undefined ? '' : String(value) });
+    if (reply.result && !['ok', 'accepted', 'already'].includes(reply.result)) toast(t(reply.result));
+    if (reply.converting !== undefined) render(reply);
+    if (command === 'model_select') loadModels();
+  } catch (e) { if (e.message !== 'pin') toast(t('lost')); }
+}
+
+// Lab sample (owner 2026-12-19: "即時反映じゃなくて少し待ってから反映"): the −/+ buttons and the slider change the value on the
+// page only; 0.7 s after the last touch it is sent once as an absolute value (=N). Until then the value shows in the accent colour
+// and the status from KohiRVC does not overwrite it.
+const SETTLE_MS = 700;
+function controls(host, list) {
+  host.textContent = '';
+  for (const [field, command, label, unit, min, max, step, dec] of list) {
+    const box = document.createElement('div'); box.className = 'ctl'; box.dataset.field = field;
+    box.innerHTML = `<div class="ctl-head"><span></span><output></output></div><div class="ctl-row"><button type="button" class="step">−</button><input type="range"><button type="button" class="step">+</button></div>`;
+    box.querySelector('span').textContent = t(label);
+    const range = box.querySelector('input'); range.min = min; range.max = max; range.step = step;
+    const out = box.querySelector('output');
+    let value = 0, pending = false, timer = 0;
+    const show = v => { out.innerHTML = ''; out.append(fmt(v, dec)); if (unit) { const em = document.createElement('em'); em.textContent = unit === 'semitone' ? t('semitone') : unit; out.append(em); } out.classList.toggle('pending', pending); };
+    const clamp = v => Math.min(max, Math.max(min, Math.round(v / step) * step));
+    const change = v => {
+      value = clamp(v); pending = true; range.value = value; show(value);
+      clearTimeout(timer);
+      timer = setTimeout(async () => { await send(command, '=' + fmt(value, dec)); pending = false; show(value); }, SETTLE_MS);
+    };
+    range.oninput = () => change(Number(range.value));
+    const [minus, plus] = box.querySelectorAll('.step');
+    minus.onclick = () => change(value - step);
+    plus.onclick = () => change(value + step);
+    box.update = s => { if (pending) return; value = Number(s[field]); range.value = value; show(value); const on = !!s[ENABLED[field]]; box.classList.toggle('disabled', !on); range.disabled = minus.disabled = plus.disabled = !on; };
+    host.append(box);
+  }
+}
+
+function render(s) {
+  state = s;
+  const phase = s.phase || (s.converting ? 'running' : 'stopped');
+  const ph = $('phase'); ph.textContent = t(phase); ph.className = 'phase ' + (phase === 'running' ? 'running' : phase === 'stopped' ? '' : 'busy');
+  const vs = $('vs'); vs.textContent = s.voice_safety ? t({ on: 'vsOn', off: 'vsOff', failed: 'vsFailed' }[s.voice_safety] || 'vsOn') : ''; vs.className = 'vs' + (s.voice_safety === 'failed' ? ' failed' : '');
+  $('modelNow').textContent = s.model || '—';
+  const ms = (el, v) => { el.innerHTML = ''; el.append(v && v !== '—' ? v : '—'); if (v && v !== '—') { const em = document.createElement('em'); em.textContent = 'ms'; el.append(em); } };
+  ms($('latency'), s.latency); ms($('monLatency'), s.monitor_latency);
+  $('inference').textContent = s.process_ms || '—'; $('chunk').textContent = s.block_ms || '—';   // as KohiRVC's main screen (empty while stopped)
+  const lv = (bar, out, v) => { bar.style.width = Math.max(0, Math.min(100, (v + 80) / 80 * 100)) + '%'; out.textContent = v <= -80 ? '—' : v + ' dB'; };
+  lv($('inBar'), $('inLv'), s.in_level); lv($('outBar'), $('outLv'), s.out_level);
+  const cv = $('convert'); const stopNext = phase === 'running' || phase === 'starting';
+  cv.textContent = t(stopNext ? 'stop' : 'start'); cv.classList.toggle('stop', stopNext); cv.disabled = !s.convert_enabled;
+  $('monitor').setAttribute('aria-pressed', String(!!s.monitor_on)); $('monitor').disabled = !s.monitor_enabled;
+  $('desktop').setAttribute('aria-pressed', String(!!s.desktop_on)); $('desktop').disabled = !s.desktop_enabled;
+  $('winShow').setAttribute('aria-pressed', String(!!s.window_shown)); $('winHide').setAttribute('aria-pressed', String(!s.window_shown));
+  document.querySelectorAll('.ctl').forEach(b => b.update && b.update(s));
+  document.querySelectorAll('.model').forEach(b => { const cur = b.dataset.id === s.model_id; b.classList.toggle('current', cur); b.querySelector('.tag').textContent = cur ? t('current') : b.classList.contains('notready') ? t('notReady') : ''; b.querySelector('.tag').hidden = !b.querySelector('.tag').textContent; });
+}
+
+function renderModels() {
+  const host = $('models'); host.textContent = '';
+  for (const m of models) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'model' + (m.ready ? '' : ' notready'); b.dataset.id = m.id;
+    b.innerHTML = '<span class="ini"></span><span class="nm"></span><span class="tag"></span>';
+    b.querySelector('.ini').textContent = (m.name || '?').slice(0, 1).toUpperCase(); b.querySelector('.nm').textContent = m.name;
+    b.onclick = () => { if (state && m.id !== state.model_id) send('model_select', m.id); };
+    host.append(b);
+  }
+  if (state) render(state);
+}
+async function loadModels() { try { const r = await api('/api/models'); if (r.models) { models = r.models; renderModels(); } else if (r.result) toast(t(r.result)); } catch (e) { if (e.message !== 'pin') toast(t('lost')); } }
+
+async function poll() {
+  if (!$('app').hidden) {
+    try { const s = await api('/api/status'); if (s.converting !== undefined) render(s); else if (s.result) { $('phase').textContent = t(s.result); $('phase').className = 'phase off'; } } catch (e) { if (e.message !== 'pin') { $('phase').textContent = t('lost'); $('phase').className = 'phase off'; } }
+  }
+  setTimeout(poll, 1000);
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  controls($('volumes'), VOLUMES); controls($('adjust'), ADJUST);
+  renderModels();
+}
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem('lang', lang); } catch {} applyLang(); });
+
+function showLogin(bad) { $('login').hidden = false; $('app').hidden = true; $('pinErr').textContent = bad ? t('pinBad') : ''; try { sessionStorage.removeItem('pin'); } catch {} }
+async function enter() {
+  $('login').hidden = true; $('app').hidden = false;
+  try { const s = await api('/api/status'); if (s.converting !== undefined) render(s); } catch {}
+  loadModels();
+}
+$('pinGo').onclick = () => { pin = $('pin').value.trim(); try { sessionStorage.setItem('pin', pin); } catch {} enter(); };
+$('pin').onkeydown = e => { if (e.key === 'Enter') $('pinGo').click(); };
+$('convert').onclick = () => send(state && (state.phase === 'running' || state.phase === 'starting') ? 'stop' : 'start');
+$('monitor').onclick = () => send(state && state.monitor_on ? 'monitor_off' : 'monitor_on');
+$('desktop').onclick = () => send('desktop');
+$('winShow').onclick = () => send('window_show');
+$('winHide').onclick = () => send('window_hide');
+
+for (const id of ['foldVolumes', 'foldAdjust']) {
+  const d = $(id);
+  try { d.open = localStorage.getItem(id) === '1'; } catch {}
+  d.addEventListener('toggle', () => { try { localStorage.setItem(id, d.open ? '1' : '0'); } catch {} });
+}
+applyLang();
+if (pin) enter(); else showLogin(false);
+poll();
+</script>
+</body>
+</html>

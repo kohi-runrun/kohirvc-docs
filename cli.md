@@ -243,6 +243,10 @@ code, state = kohirvc("model_select", "My voice")
 print(code, state["result"], state.get("model"))
 ```
 
+## Sample: KohiRVC Remote
+
+A sample web server that lets you control KohiRVC from a browser on another PC or a phone on the same local network, using KohiRVC CLI: [KohiRVC_Remote.zip](samples/KohiRVC_Remote.zip) ([description and source](samples/remote/)). It is a sample and outside the scope of KohiRVC support (MIT License).
+
 ## Notes
 
 - KohiRVC handles one connection at a time. Simultaneous commands wait for each other (up to 3 seconds, then `busy`).
@@ -488,6 +492,10 @@ def kohirvc(*args):
 code, state = kohirvc("model_select", "My voice")
 print(code, state["result"], state.get("model"))
 ```
+
+## サンプル：KohiRVC Remote
+
+KohiRVC CLI を使い、同じローカルネットワークにある別の PC やスマートフォンのブラウザから KohiRVC を操作できるサンプルの Web サーバーです：[KohiRVC_Remote.zip](samples/KohiRVC_Remote.zip)（[説明とソース](samples/remote/)）。サンプルであり、KohiRVC のサポート対象外です（MIT ライセンス）。
 
 ## 注意事項
 

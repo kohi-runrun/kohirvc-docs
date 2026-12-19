@@ -1,3 +1,5 @@
 title: KohiRVC
 description: Realtime voice changer for Windows
 lang: ja
+exclude:
+  - samples/remote/web   # the sample's page works only from its server (KohiRVC_Remote.ps1)
